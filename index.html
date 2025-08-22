@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe by Giwang</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            color: #FFD700;
+        }
+
+        .player-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .player {
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 8px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .player.active {
+            background: linear-gradient(45deg, #FF8E53, #FE6B8B);
+            box-shadow: 0 0 15px rgba(254, 107, 139, 0.5);
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 10px;
+            margin: 20px auto;
+            max-width: 300px;
+        }
+
+        .cell {
+            width: 90px;
+            height: 90px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .cell:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .cell.x {
+            color: #FF5252;
+        }
+
+        .cell.o {
+            color: #4FC3F7;
+        }
+
+        .winning-cell {
+            animation: winPulse 1s infinite;
+        }
+
+        @keyframes winPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+        }
+
+        .status {
+            margin: 20px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        button {
+            background: linear-gradient(45deg, #FF8E53, #FE6B8B);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .win-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            animation: fadeIn 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .win-message {
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            animation: zoomIn 0.5s forwards, colorChange 2s infinite alternate;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            background: linear-gradient(45deg, #FF8E53, #FE6B8B, #FFD700, #4FC3F7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 20px;
+            border-radius: 20px;
+            border: 3px solid gold;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        @keyframes colorChange {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .signature {
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tic Tac Toe</h1>
+        
+        <div class="player-info">
+            <div class="player active" id="playerX">Pemain X</div>
+            <div class="player" id="playerO">Pemain O</div>
+        </div>
+        
+        <div class="game-board" id="board">
+            <div class="cell" data-cell-index="0"></div>
+            <div class="cell" data-cell-index="1"></div>
+            <div class="cell" data-cell-index="2"></div>
+            <div class="cell" data-cell-index="3"></div>
+            <div class="cell" data-cell-index="4"></div>
+            <div class="cell" data-cell-index="5"></div>
+            <div class="cell" data-cell-index="6"></div>
+            <div class="cell" data-cell-index="7"></div>
+            <div class="cell" data-cell-index="8"></div>
+        </div>
+        
+        <div class="status" id="status">Giliran Pemain X</div>
+        
+        <button id="restartButton">Mulai Ulang Game</button>
+        
+        <div class="footer">
+            <p>Dibuat dengan ❤️ oleh</p>
+            <p class="signature">Giwang</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cells = document.querySelectorAll('.cell');
+            const statusText = document.getElementById('status');
+            const restartBtn = document.getElementById('restartButton');
+            const playerX = document.getElementById('playerX');
+            const playerO = document.getElementById('playerO');
+            
+            let currentPlayer = 'X';
+            let gameActive = true;
+            let gameState = ['', '', '', '', '', '', '', '', ''];
+            
+            const winningConditions = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // baris
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // kolom
+                [0, 4, 8], [2, 4, 6]             // diagonal
+            ];
+            
+            // Fungsi untuk menangani klik pada sel
+            function handleCellClick(e) {
+                const cell = e.target;
+                const cellIndex = parseInt(cell.getAttribute('data-cell-index'));
+                
+                if (gameState[cellIndex] !== '' || !gameActive) return;
+                
+                gameState[cellIndex] = currentPlayer;
+                cell.textContent = currentPlayer;
+                cell.classList.add(currentPlayer.toLowerCase());
+                
+                if (checkWin()) {
+                    showWinAnimation();
+                    gameActive = false;
+                    return;
+                }
+                
+                if (checkDraw()) {
+                    statusText.textContent = 'Permainan Seri!';
+                    gameActive = false;
+                    return;
+                }
+                
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                statusText.textContent = `Giliran Pemain ${currentPlayer}`;
+                
+                // Update tampilan pemain aktif
+                if (currentPlayer === 'X') {
+                    playerX.classList.add('active');
+                    playerO.classList.remove('active');
+                } else {
+                    playerO.classList.add('active');
+                    playerX.classList.remove('active');
+                }
+            }
+            
+            // Fungsi untuk memeriksa kemenangan
+            function checkWin() {
+                for (let i = 0; i < winningConditions.length; i++) {
+                    const [a, b, c] = winningConditions[i];
+                    if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                        // Animasi untuk sel yang menang
+                        cells[a].classList.add('winning-cell');
+                        cells[b].classList.add('winning-cell');
+                        cells[c].classList.add('winning-cell');
+                        
+                        statusText.textContent = `Pemain ${currentPlayer} Menang!`;
+                        return true;
+                    }
+                }
+                return false;
+            }
+            
+            // Fungsi untuk memeriksa hasil seri
+            function checkDraw() {
+                return !gameState.includes('');
+            }
+            
+            // Fungsi untuk merestart game
+            function restartGame() {
+                currentPlayer = 'X';
+                gameActive = true;
+                gameState = ['', '', '', '', '', '', '', '', ''];
+                statusText.textContent = 'Giliran Pemain X';
+                
+                cells.forEach(cell => {
+                    cell.textContent = '';
+                    cell.classList.remove('x', 'o', 'winning-cell');
+                });
+                
+                playerX.classList.add('active');
+                playerO.classList.remove('active');
+                
+                // Hapus animasi kemenangan jika ada
+                const winAnimation = document.querySelector('.win-animation');
+                if (winAnimation) {
+                    winAnimation.remove();
+                }
+            }
+            
+            // Fungsi untuk menampilkan animasi kemenangan
+            function showWinAnimation() {
+                const winAnimation = document.createElement('div');
+                winAnimation.className = 'win-animation';
+                
+                const winMessage = document.createElement('div');
+                winMessage.className = 'win-message';
+                winMessage.innerHTML = 'Kamu menang!<br>Giwang suka ❤️';
+                
+                winAnimation.appendChild(winMessage);
+                document.body.appendChild(winAnimation);
+                
+                // Hapus animasi setelah 3 detik
+                setTimeout(() => {
+                    winAnimation.remove();
+                }, 3000);
+            }
+            
+            // Event listeners
+            cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+            restartBtn.addEventListener('click', restartGame);
+        });
+    </script>
+</body>
+</html>
